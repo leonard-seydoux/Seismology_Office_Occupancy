@@ -52,7 +52,8 @@ input{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--
 .dt-hd small{font-size:13px;color:var(--mut)}
 .detail .sum{font-size:12.5px}
 .detail .tl-row{grid-template-columns:52px 1fr;gap:6px}
-.plan .room.off.sel .wall{stroke:var(--acc);stroke-width:5}
+.plan .hoverring{fill:none;stroke:var(--tx);stroke-width:4;pointer-events:none}
+.plan .selring{fill:none;stroke:var(--acc);stroke-width:6;pointer-events:none}
 @media (max-width:760px){.detail{position:static;width:auto;max-height:none;margin-top:10px}.detail.empty{width:auto}}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px}
 .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -208,7 +209,6 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .plan .ico{fill:none;stroke:var(--ico);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .plan .room.off{cursor:pointer}
 .plan .room.off .wall{stroke-width:3}
-.plan .room.off:hover .wall{stroke-width:5}
 .plan .pseat rect{fill:var(--free);opacity:.55}
 .plan .pseat.full rect{fill:var(--full);opacity:1}
 .plan .pseat.part rect{fill:var(--part);opacity:1}
@@ -620,6 +620,7 @@ function seatCells(cells,x,y,w,h){
   }).join('');
 }
 function planHTML(A,B){
+  let selRing='';
   const len=B-A+1, byName=new Map(S.bureaux.map(b=>[String(b.name).trim(),b]));
   const rooms=PLAN_ROOMS.map((r,i)=>{
     if(!r)return '';
@@ -635,6 +636,7 @@ function planHTML(A,B){
     // offices that are not in the Bureaux table do not belong to the team: grey
     if(!b)return `<g class="room svc-room"><title>${name?`Bureau ${esc(name)}\nhors équipe`:''}</title>${roomShape(r,'wall')}<text class="${name?'nm':'rid'}" x="${cx}" y="${cy}">${esc(name??n)}</text></g>`;
     // one sub-cell per seat, coloured like the seat buttons above
+    if(b.id===selected)selRing=roomShape(r,'selring');   // drawn last, above the neighbouring walls
     const seats=seatPlan(b,A,B), [mx,my,mw,mh]=PLAN_MAIN[n]||[x,y,w,h];
     const cells=seats.map((st,k)=>{
       const p=st.people[0].p, lines=st.people.map(({p,r})=>personTip(p,r,len>1));
@@ -651,7 +653,7 @@ function planHTML(A,B){
     <defs>
     <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
       <rect width="3" height="8" fill="rgba(255,255,255,.45)"/></pattern></defs>
-    ${PLAN_CORRIDORS.map(r=>rect(r,'cor')).join('')}${PLAN_SERVICE.map(r=>rect(r,'svc')).join('')}${PLAN_WC.map(r=>`<g class="room svc-room">${rect(r,'wall')}</g>`).join('')}${rooms}${PLAN_STAIRS.map(stairsSVG).join('')}${PLAN_WALLS.map(r=>rect(r,'blk')).join('')}${PLAN_LINES.map(([a,b,c,d])=>`<path class="wl" d="M${a} ${b}L${c} ${d}"/>`).join('')}${PLAN_ICONS.map(([k,x,y,z])=>iconSVG(k,x,y,z)).join('')}${PLAN_LABELS.map(([x,y,t])=>`<text class="plbl" x="${x}" y="${y}">${t.split('\n').map((l,k)=>`<tspan x="${x}" dy="${k?16:0}">${esc(l)}</tspan>`).join('')}</text>`).join('')}</svg>
+    ${PLAN_CORRIDORS.map(r=>rect(r,'cor')).join('')}${PLAN_SERVICE.map(r=>rect(r,'svc')).join('')}${PLAN_WC.map(r=>`<g class="room svc-room">${rect(r,'wall')}</g>`).join('')}${rooms}${PLAN_STAIRS.map(stairsSVG).join('')}${PLAN_WALLS.map(r=>rect(r,'blk')).join('')}${PLAN_LINES.map(([a,b,c,d])=>`<path class="wl" d="M${a} ${b}L${c} ${d}"/>`).join('')}${PLAN_ICONS.map(([k,x,y,z])=>iconSVG(k,x,y,z)).join('')}${PLAN_LABELS.map(([x,y,t])=>`<text class="plbl" x="${x}" y="${y}">${t.split('\n').map((l,k)=>`<tspan x="${x}" dy="${k?16:0}">${esc(l)}</tspan>`).join('')}</text>`).join('')}${selRing}</svg>
     <div class="plan-leg"><span><i style="background:var(--full)"></i>Temps plein</span>
     <span><i style="background:var(--part)"></i>Temps partiel</span>
     <span><i style="background:var(--free);opacity:.55"></i>Place libre</span>
@@ -793,6 +795,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();});
 
 // click on an office of the plan: show its details in the panel on the right (click again to close)
 let selected=null;
+// hover on an office: its outline is redrawn on top of the plan, above the neighbouring walls
+$('#plan').addEventListener('mouseover',e=>{
+  const g=e.target.closest('.room.off'), svg=$('#plan svg'); if(!svg)return;
+  const old=svg.querySelector('.hoverring');
+  if(old&&old.dataset.go===(g&&g.dataset.go))return;
+  if(old)old.remove();
+  if(!g)return;
+  const ring=g.querySelector('.wall').cloneNode(); ring.setAttribute('class','hoverring'); ring.dataset.go=g.dataset.go;
+  svg.insertBefore(ring,svg.querySelector('.selring'));   // under the selection outline
+});
+$('#plan').addEventListener('mouseleave',()=>{const r=$('#plan .hoverring');if(r)r.remove();});
 const onOfficeClick=e=>{
   if(e.target.closest('#detail-close')){selected=null;officeTable();return;}
   const t=e.target.closest('[data-go]'); if(!t)return;
