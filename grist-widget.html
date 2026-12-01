@@ -304,7 +304,7 @@ const POS_LABEL={'Internship':'Stagiaire','PhD':'Doctorant·e','PostDoc':'Post-d
 const posLabel=v=>POS_SYMBOL[v]==='P'?'Permanent·e':(POS_LABEL[v]||v);
 // short symbol shown in the seat buttons
 // all permanent staff share one symbol (the older "Permanent" value too)
-const POS_SYMBOL={'PhD':'D','PostDoc':'PD','E/C':'P','C':'P','ITA':'P','Permanent':'P','Associed':'P'};
+const POS_SYMBOL={'Internship':'S','PhD':'D','PostDoc':'PD','E/C':'P','C':'P','ITA':'P','Permanent':'P','Associed':'P'};
 const api=()=>grist.docApi;
 const isEmptyPerson=p=>!p.name&&!p.start&&!p.end&&!p.status;
 // Grist Date columns hold seconds since epoch (UTC midnight)
@@ -555,9 +555,9 @@ const PLAN_UNNUMBERED=[69];
 // network cabinets (switchs): drawn as solid walls
 const PLAN_SWITCH=[85,89,90,91,92,93];
 // rooms that are not offices: shown grey with an icon and an optional label
-const PLAN_SERVICE_ROOMS={10:['seminar','Salle des séminaires'],38:['broom','Local\nménage'],39:['meeting','Salle de\ngestion\ndes crises'],
+const PLAN_SERVICE_ROOMS={10:['seminar','Salle de séminaire'],38:['broom','Local\nménage'],39:['meeting','Salle de\ngestion\ndes crises'],
   34:['maps','Salle des\ncartes'],35:['workshop','Atelier'],36:['workshop','Atelier'],37:['obs','Salle des\nobservatoires'],
-  68:['computer','Salle info'],
+  68:['computer','Espace de\ntravail'],
   86:['elevator'],94:['freight'],87:['elevator'],88:['elevator']};
 // a room is [x,y,w,h] (rectangle) or a flat list of polygon points [x1,y1,x2,y2,...] (L-shaped rooms)
 function roomShape(r,cls){
@@ -576,14 +576,14 @@ const ICONS={
   printer:['Imprimante','<path d="M8 12V3h12v9"/><rect x="3" y="12" width="22" height="11" rx="2"/><path d="M8 19h12v10H8z"/>'],
   coffee:['Salle de convivialité','<path d="M4 13h17v8a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z"/><path d="M21 15h2a3 3 0 0 1 0 6h-2"/><path d="M9 3c-1 2 1 3 0 6M14 3c-1 2 1 3 0 6"/><path d="M3 31h20"/>'],
   meeting:['Salle de gestion des crises','<rect x="8" y="7" width="12" height="18" rx="2"/><path class="f" d="M2 9h4v5H2zM2 18h4v5H2zM22 9h4v5h-4zM22 18h4v5h-4zM11 1h6v4h-6zM11 27h6v4h-6z"/>'],
-  seminar:['Salle des séminaires','<rect x="3" y="2" width="22" height="13" rx="1"/><path d="M14 15v4"/><circle class="f" cx="6" cy="24" r="2.4"/><circle class="f" cx="14" cy="24" r="2.4"/><circle class="f" cx="22" cy="24" r="2.4"/><path d="M3 31c0-2.5 1.5-4 3-4s3 1.5 3 4M11 31c0-2.5 1.5-4 3-4s3 1.5 3 4M19 31c0-2.5 1.5-4 3-4s3 1.5 3 4"/>'],
+  seminar:['Salle de séminaire','<rect x="3" y="2" width="22" height="13" rx="1"/><path d="M14 15v4"/><circle class="f" cx="6" cy="24" r="2.4"/><circle class="f" cx="14" cy="24" r="2.4"/><circle class="f" cx="22" cy="24" r="2.4"/><path d="M3 31c0-2.5 1.5-4 3-4s3 1.5 3 4M11 31c0-2.5 1.5-4 3-4s3 1.5 3 4M19 31c0-2.5 1.5-4 3-4s3 1.5 3 4"/>'],
   switch:['Armoires réseau (switchs)','<rect x="6" y="2" width="16" height="28" rx="1.5"/><path d="M6 9.5h16M6 16h16M6 22.5h16"/><circle class="f" cx="10" cy="6" r="1.3"/><circle class="f" cx="10" cy="12.8" r="1.3"/><circle class="f" cx="10" cy="19.3" r="1.3"/><circle class="f" cx="10" cy="26" r="1.3"/>'],
   freight:['Monte-charge','<rect x="4" y="2" width="20" height="28" rx="2"/><path class="f" d="M14 5l4 5h-8zM10 23h8l-4 5z"/><rect x="9" y="12" width="10" height="8" rx="1"/>'],
   elevator:['Ascenseur','<rect x="4" y="2" width="20" height="28" rx="2"/><path class="f" d="M14 7l5 6H9zM9 19h10l-5 6z"/>'],
   obs:['Salle des observatoires','<rect x="1" y="4" width="26" height="24" rx="2"/><path d="M4 17h5l2-7 3 13 3-10 2 6 1-2h4"/>'],
   workshop:['Atelier','<path d="M19 3a6 6 0 0 0-5.6 8.2L3.5 21.1a2.9 2.9 0 0 0 4.1 4.1l9.9-9.9A6 6 0 0 0 25.5 9l-3.7 1.2-3.2-3.2L19.8 3z"/>'],
   maps:['Salle des cartes','<path d="M2 8l8-3 8 3 8-3v20l-8 3-8-3-8 3z"/><path d="M10 5v20M18 8v20"/>'],
-  computer:['Salle informatique','<rect x="2" y="4" width="24" height="17" rx="2"/><path d="M14 21v6M9 28h10"/>'],
+  computer:['Espace de travail','<rect x="2" y="4" width="24" height="17" rx="2"/><path d="M14 21v6M9 28h10"/>'],
   wcWomen:['Toilettes femmes','<circle class="f" cx="14" cy="4.5" r="3.5"/><path class="f" d="M11 10h6l6 12h-5v10h-8V22H5z"/>'],
   wcMen:['Toilettes hommes','<circle class="f" cx="14" cy="4.5" r="3.5"/><path class="f" d="M9 10h10a2 2 0 0 1 2 2v8h-3v12h-8V20H7v-8a2 2 0 0 1 2-2z"/><path d="M14 22v10"/>']
 };
@@ -667,7 +667,7 @@ function officeTable(){
   updateSlider();
   const A=T0+Math.min(...period), B=T0+Math.max(...period), len=B-A+1, single=len===1;
   const sym=(k,label)=>`<span><b>${POS_SYMBOL[k]}</b>${esc(label||posLabel(k))}</span>`;
-  $('#sym-leg').innerHTML=sym('PhD')+sym('PostDoc')+sym('E/C',PERMANENT_LABEL)
+  $('#sym-leg').innerHTML=sym('Internship')+sym('PhD')+sym('PostDoc')+sym('E/C',PERMANENT_LABEL)
     ;
   $('#plan').innerHTML=planHTML(A,B);
   $('#plan-per').textContent=single?`le ${fmtDay(A)}`:`du ${fmtDay(A)} au ${fmtDay(B)}`;
