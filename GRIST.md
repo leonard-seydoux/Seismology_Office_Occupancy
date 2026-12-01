@@ -11,12 +11,12 @@ Différences avec la version Supabase :
 
 ## Tables
 
-Elles sont créées automatiquement à la première ouverture du widget par un éditeur du document.
+Elles doivent exister dans le document : la page ne crée aucune table. Le script de copie depuis Supabase (plus bas) les crée. Les anciens noms anglais `Offices` et `People` sont encore acceptés.
 
 | Table | Colonnes |
 |---|---|
-| `Offices` | `Name` (texte), `Places` (entier) |
-| `People` | `Office` (référence vers `Offices`), `Name`, `Position` (choix : Internship, PhD, PostDoc, E/C, C, ITA, Associed, Invited), `Start`, `End` (dates), `Days` (nombre de jours par semaine) |
+| `Bureaux` | `Name` (texte), `Places` (entier) |
+| `Personnes` | `Office` (référence vers `Bureaux`), `Name`, `Position` (choix : Internship, PhD, PostDoc, E/C, C, ITA, Associed, Invited), `Start`, `End` (dates), `Days` (nombre de jours par semaine) |
 
 Une date de fin au 1ᵉʳ du mois compte comme le jour du départ (la place est libre ce jour-là).
 
@@ -50,7 +50,7 @@ export GRIST_API_KEY=...
 python3 tools/supabase_to_grist.py --token JETON_SUPABASE --doc ID_DU_DOCUMENT
 ```
 
-L'identifiant du document est dans son URL. Le script refuse de copier si les tables `Offices` ou `People` contiennent déjà des lignes, pour éviter les doublons. Les dates sont copiées, les places vides ne le sont pas.
+L'identifiant du document est dans son URL. Le script refuse de copier si les tables `Bureaux` ou `Personnes` contiennent déjà des lignes, pour éviter les doublons. Les dates sont copiées, les places vides ne le sont pas.
 
 ## Mise en service pour l'équipe
 

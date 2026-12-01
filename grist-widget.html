@@ -285,10 +285,12 @@ const setStatus=t=>$('#st').textContent=t;
 
 /* ---------- Grist (read only) ----------
    The page only reads the document; all edits are made in the Grist tables.
-   Tables (created automatically if missing):
-     Offices : Name (Text), Places (Int)
-     People  : Office (Ref:Offices), Name (Text), Position (Choice), Start (Date), End (Date), Days (Numeric) */
-const T={offices:'Offices',people:'People'};
+   Tables:
+     Bureaux   : Name (Text), Places (Int)
+     Personnes : Office (Ref:Bureaux), Name (Text), Position (Choice), Start (Date), End (Date), Days (Numeric)
+   The older English names (Offices, People) are still accepted. */
+const TABLE_NAMES={offices:['Bureaux','Offices'],people:['Personnes','People']};
+const T={offices:'Bureaux',people:'Personnes'};   // names found in the document, set by findTables()
 // positions, grouped as in the "Position" menu
 const PERMANENT_LABEL='Permanents';
 const POSITION_GROUPS=[
@@ -305,18 +307,6 @@ const posLabel=v=>POS_SYMBOL[v]==='P'?'Permanent·e':(POS_LABEL[v]||v);
 // short symbol shown in the seat buttons
 // all permanent staff share one symbol (the older "Permanent" value too)
 const POS_SYMBOL={'PhD':'D','PostDoc':'PD','E/C':'P','C':'P','ITA':'P','Permanent':'P','Associed':'P'};
-const SCHEMA={
-    Offices:[{id:'Name',type:'Text'},{id:'Places',type:'Int'}],
-    People:[
-        {id:'Office',type:'Ref:Offices'},
-        {id:'Name',type:'Text'},
-        {id:'Position',type:'Choice',widgetOptions:JSON.stringify({choices:POSITIONS})},
-        {id:'Start',type:'Date',widgetOptions:JSON.stringify({dateFormat:'YYYY-MM-DD'})},
-        {id:'End',type:'Date',widgetOptions:JSON.stringify({dateFormat:'YYYY-MM-DD'})},
-        {id:'Days',type:'Numeric'}
-    ]
-};
-
 const api=()=>grist.docApi;
 const isEmptyPerson=p=>!p.name&&!p.start&&!p.end&&!p.status;
 // Grist Date columns hold seconds since epoch (UTC midnight)
@@ -324,10 +314,14 @@ const toISO=v=>typeof v==='number'?new Date(v*1000).toISOString().slice(0,10)
     :(typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)?v:'');
 const rowsOf=t=>(t.id||[]).map((id,i)=>{const r={};for(const k in t)r[k]=t[k][i];return r;});
 
-async function ensureTables(){
+// the page never creates tables: it looks for them under their French or English name
+async function findTables(){
     const have=new Set(await api().listTables());
-    const missing=Object.keys(SCHEMA).filter(t=>!have.has(t));
-    if(missing.length)await api().applyUserActions(missing.map(t=>['AddTable',t,SCHEMA[t]]));
+    for(const k in TABLE_NAMES){
+        const n=TABLE_NAMES[k].find(x=>have.has(x));
+        if(!n)throw new Error(`table « ${TABLE_NAMES[k][0]} » introuvable dans le document`);
+        T[k]=n;
+    }
 }
 
 async function ensureChoices(){
@@ -377,7 +371,8 @@ async function poll(){
 async function initGrist(){
     if(!window.grist){setStatus('Ouvrez cette page comme widget personnalisé dans Grist');return;}
     try{
-        try{await ensureTables();await ensureChoices();}catch(e){console.warn('Tables not checked (viewer access?)',e);}
+        await findTables();
+        await ensureChoices();   // fails quietly for viewers
         loadState(await fetchAll());
         ready=true;
         setStatus('Connecté à Grist ✓');
@@ -549,11 +544,11 @@ function timelineHTML(b,A,B,W){
 /* ---------- Floor plan ----------
    Traced from the evacuation plan of the floor (coordinates in the photo's pixels).
    Rooms are numbered 1..N in PLAN_ROOMS order; PLAN_OFFICE maps that number to an office name
-   of the Offices table. Unmapped rooms show their number in grey until the mapping is done. */
+   of the Bureaux table. Unmapped rooms show their number in grey until the mapping is done. */
 const PLAN_ROOMS=[null,null,null,null,null,[1397,352,1514,352,1514,451,1490,451,1490,422,1397,422],[1397,422,93,54],[1397,476,93,51],[1397,527,93,79],[1514,376,210,112],[1724,396,121,131],[1584,560,41,88],[1625,560,57,88],[1682,560,55,88],[1737,560,52,88],[1779,528,1838,528,1838,648,1789,648,1789,560,1779,560],[307,705,118,108],[425,729,65,101],[490,729,54,101],[544,729,56,101],[600,729,54,101],[654,729,56,101],[710,729,54,101],[764,729,56,101],[820,729,49,101],[869,729,56,101],[925,729,57,101],[982,729,56,101],[1038,729,44,101],[1190,729,63,101],[1253,729,55,101],[1308,729,56,101],[1364,729,56,101],[451,858,98,107],[549,858,152,107],[752,858,225,107],[996,858,135,107],[1253,858,55,107],[1308,858,87,107],[657,991,55,86],[712,991,57,86],[769,991,55,86],[824,991,54,86],[878,991,54,86],[932,991,55,86],[987,991,53,86],[1040,991,44,86],[1084,991,63,86],[1147,991,57,86],[1204,991,53,86],[1257,991,49,86],null,[1448,729,99,87],[1448,816,99,55],[1448,871,99,54],[1448,925,99,93],[307,813,102,47],[307,860,102,53],[307,913,102,51],[307,964,102,48],[307,1012,102,53],[307,1065,102,52],[307,1117,102,58],[307,1175,102,45],[307,1220,102,56],[314,1276,409,1276,409,1316,444,1316,444,1374,314,1374],null,[437,1012,110,140],[444,1285,108,89],[552,1285,116,89],[577,1085,94,41],[577,1126,94,50],[577,1176,94,55],[577,1231,94,59],[1292,1078,1376,1078,1376,1106,1353,1106,1353,1206,1292,1206],[1353,1106,53,100],[1406,1106,51,100],[1457,1106,54,100],[1511,1106,51,100],[1562,1106,49,100],[1611,1106,79,100],[1555,1012,78,65],[1633,1012,57,94],[1404,608,122,121],[1395,858,25,107],[1547,610,37,38],[1082,731,52,49],[1082,780,52,48],[430,858,21,107],[701,858,23,107],[977,858,19,107],[1131,858,19,107],[437,991,110,21]];
 const PLAN_SERVICE=[[437,1152,110,70],];
 const PLAN_CORRIDORS=[[1378,1027,42,51],[409,830,1039,28],[409,965,1039,26],[724,858,28,107],[1150,729,40,262],[1420,606,28,500],[1448,1078,242,28],[409,830,28,486],[547,991,30,299],[437,1222,110,63],[1490,452,36,154],[1490,527,348,33],[1420,606,106,123]];
-// room number on the plan -> office name (rooms not in the Offices table are shown with their name only)
+// room number on the plan -> office name (rooms not in the Bureaux table are shown with their name only)
 const PLAN_OFFICE={6:'308',7:'307',8:'306',9:'305',30:'301',31:'302',32:'303',33:'304',11:'312',12:'317',13:'316',14:'315',15:'314',16:'313',53:'318',54:'319',55:'320',56:'321',82:'322',83:'323',81:'324',80:'325',79:'326',78:'327',77:'328',76:'329',75:'330',
   // deduced: numbering continues along the corridor after 330 (to be checked)
   51:'331',50:'332',49:'333',48:'334',47:'335',46:'336',45:'337',44:'338',43:'339',42:'340',41:'341',40:'342',71:'343',72:'344',73:'345',74:'346',70:'347',69:'348',66:'349',65:'350',64:'351',63:'352',62:'353',61:'354',60:'355',59:'356',58:'357',57:'358',17:'359',18:'360',19:'361',20:'362',21:'363',22:'364',23:'365',24:'366',25:'367',26:'368',27:'369',28:'370',29:'371'};
@@ -630,7 +625,7 @@ function planHTML(A,B){
         +(label?`<text class="nm" x="${cx}" y="${cy+22}">${label.split('\n').map((l,k)=>`<tspan x="${cx}" dy="${k?16:0}">${esc(l)}</tspan>`).join('')}</text>`:'')+'</g>';
     }
     if(PLAN_SWITCH.includes(n))return `<g class="room switch"><title>Armoires réseau (switchs)</title>${roomShape(r,'wall')}</g>`;
-    // offices that are not in the Offices table do not belong to the team: grey
+    // offices that are not in the Bureaux table do not belong to the team: grey
     if(!b)return `<g class="room svc-room"><title>${name?`Bureau ${esc(name)}\nhors équipe`:''}</title>${roomShape(r,'wall')}<text class="${name?'nm':'rid'}" x="${cx}" y="${cy}">${esc(name??n)}</text></g>`;
     // one sub-cell per seat, coloured like the seat buttons above
     const seats=seatPlan(b,A,B), [mx,my,mw,mh]=PLAN_MAIN[n]||[x,y,w,h];

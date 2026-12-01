@@ -13,9 +13,9 @@ Usage:
     python3 tools/supabase_to_grist.py --token SUPABASE_TOKEN \
         --grist https://grist.numerique.gouv.fr --doc DOC_ID
 
-The Grist tables (Offices, People, Settings) are created if missing, with the
-same columns as grist-widget.html. The copy refuses to run if the Offices or
-People tables already contain rows, so it cannot create duplicates.
+The Grist tables (Bureaux, Personnes) are created if missing, with the columns
+that grist-widget.html reads. The copy refuses to run if these tables already
+contain rows, so it cannot create duplicates.
 """
 
 import argparse
@@ -29,20 +29,19 @@ import urllib.request
 SUPABASE_URL = "https://rpeeeisbrsbascnqodgx.supabase.co"
 SUPABASE_KEY = "sb_publishable_Ua0aKecstYwE1ImWYCLqBg_jUgLN_wh"  # public key, same as in index.html
 
-# Keep in sync with SCHEMA in grist-widget.html
+# Keep in sync with the tables read by grist-widget.html
 POSITIONS = ["Internship", "PhD", "PostDoc", "E/C", "C", "ITA", "Associed", "Invited"]
 DATE_OPTS = json.dumps({"dateFormat": "YYYY-MM-DD"})
 SCHEMA = {
-    "Offices": [{"id": "Name", "type": "Text"}, {"id": "Places", "type": "Int"}],
-    "People": [
-        {"id": "Office", "type": "Ref:Offices"},
+    "Bureaux": [{"id": "Name", "type": "Text"}, {"id": "Places", "type": "Int"}],
+    "Personnes": [
+        {"id": "Office", "type": "Ref:Bureaux"},
         {"id": "Name", "type": "Text"},
         {"id": "Position", "type": "Choice", "widgetOptions": json.dumps({"choices": POSITIONS})},
         {"id": "Start", "type": "Date", "widgetOptions": DATE_OPTS},
         {"id": "End", "type": "Date", "widgetOptions": DATE_OPTS},
         {"id": "Days", "type": "Numeric"},
     ],
-    "Settings": [{"id": "End_month", "type": "Text"}],
 }
 
 
@@ -111,18 +110,17 @@ def main():
     if missing:
         request(f"{base}/apply", [["AddTable", t, SCHEMA[t]] for t in missing], auth)
         print(f"Grist: created tables {', '.join(missing)}")
-    for t in ("Offices", "People"):
+    for t in ("Bureaux", "Personnes"):
         if t not in missing and request(f"{base}/tables/{t}/records", headers=auth)["records"]:
             sys.exit(f"Grist table {t} is not empty: refusing to copy (would create duplicates).")
 
-    r = request(f"{base}/apply", [["BulkAddRecord", "Offices", [None] * len(offices), {
+    r = request(f"{base}/apply", [["BulkAddRecord", "Bureaux", [None] * len(offices), {
         "Name": [o["name"] or "" for o in offices],
         "Places": [int(o["places"] or 0) for o in offices],
     }]], auth)
     row_of = dict(zip((o["id"] for o in offices), r["retValues"][0]))
 
-    settings_rows = [] if "Settings" in missing else request(f"{base}/tables/Settings/records", headers=auth)["records"]
-    actions = [["BulkAddRecord", "People", [None] * len(people), {
+    actions = [["BulkAddRecord", "Personnes", [None] * len(people), {
         "Office": [row_of[p["office_id"]] for p in people],
         "Name": [p["name"] or "" for p in people],
         "Position": [p.get("status") or "" for p in people],
@@ -130,9 +128,6 @@ def main():
         "End": [to_seconds(p.get("end_date")) for p in people],
         "Days": [float(p["days"]) if p.get("days") is not None else 5.0 for p in people],
     }]]
-    if end_month:
-        actions.append(["UpdateRecord", "Settings", settings_rows[0]["id"], {"End_month": end_month}]
-                       if settings_rows else ["AddRecord", "Settings", None, {"End_month": end_month}])
     request(f"{base}/apply", actions, auth)
     print(f"Grist: copied {len(offices)} offices and {len(people)} people.")
 
