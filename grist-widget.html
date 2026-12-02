@@ -44,6 +44,12 @@ input{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--
 /* the detail panel sits below the plan and its legends */
 .plan-wrap{position:relative;margin-top:16px}
 .plan-wrap .plan{margin:0;border:0;padding:0}
+/* legends, in the empty top-left corner of the plan (sizes in % of the plan) */
+.plan-wrap .leg-in{position:absolute;left:.8%;top:1%;width:58%;max-height:34%;overflow:auto;padding:10px 14px;
+  background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.leg-in .plan-leg{margin-top:0}
+.leg-in .sym-leg{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--bd)}
+@media (max-width:760px){.plan-wrap .leg-in{position:static;width:auto;max-height:none;margin-top:10px}}
 .detail{margin-top:14px;padding:10px 14px;border-radius:10px}
 .detail:not(.empty){background:var(--card);border:1px solid var(--bd)}
 .detail .hint{color:var(--mut);font-size:13px;font-style:italic;margin:8px 0}
@@ -90,7 +96,22 @@ select[data-f="days"],select[data-f="status"]{
 select[data-f="days"]:hover,select[data-f="status"]:hover{border-color:var(--acc)}
 select[data-f="days"]:focus,select[data-f="status"]:focus{outline:2px solid var(--acc);outline-offset:1px}
 select[data-f="status"]{padding-left:6px;font-weight:500}
-#sum{padding:16px}
+/* overall summary, inside the search box: it follows the slider period */
+.sum-s{border-top:1px solid var(--bd);padding:10px 0 2px;margin-bottom:10px}
+/* the numbers stay discreet: the slider above is what matters */
+.sum-s .g-top{gap:8px 20px}
+.sum-s .g-main{gap:8px}
+.sum-s .g-pct{font-size:22px;font-weight:600;letter-spacing:0}
+.sum-s .g-pct small{font-size:13px}
+.sum-s .g-sub{font-size:11.5px;line-height:1.35}
+.sum-s .g-sub b{font-size:12px}
+.sum-s .g-stats{gap:16px}
+.sum-s .g-stats b{font-size:14px;font-weight:600}
+.sum-s .g-stats span{font-size:10px}
+.sum-s .g-bar{height:5px;margin:8px 0 2px}
+.sum-s .g-row{margin-top:8px;padding-top:0;border-top:0}
+.sum-s .chip{font-size:11.5px}
+.sum-s .g-lbl{font-size:11.5px}
 .g-top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
 .g-main{display:flex;align-items:center;gap:14px}
 .g-pct{font-size:44px;font-weight:700;line-height:1;letter-spacing:-1px}
@@ -127,7 +148,9 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .p-title{font-size:16px;margin:2px 2px 0}
 .p-title span{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
 .p-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:6px 2px 0}
-.p-hint{margin:0;color:var(--mut);font-size:13px}
+.p-hint{margin:0;color:var(--mut);font-size:13.5px}
+.p-hint b{color:var(--tx);font-weight:600}
+#tbl .search{margin:0 0 4px}
 .p-hint a{color:var(--tx);text-decoration:underline;text-underline-offset:2px}
 .sw{font-size:13px;color:var(--tx)}
 .sw input:checked + .track{background:var(--tx)}
@@ -158,8 +181,8 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .cal-g button:disabled{opacity:.3;cursor:default}
 /* double slider: two range inputs on one track, only the thumbs catch the pointer */
 /* the slider gets its own full-width line under the title, dates and reset button */
-.dual{position:relative;flex:1 1 100%;order:3;height:46px;cursor:pointer;margin-top:2px}
-.ticks{position:absolute;left:8px;right:8px;top:15px;height:30px;pointer-events:none}
+.dual{position:relative;flex:1 1 100%;order:3;height:62px;cursor:pointer;margin-top:6px}
+.ticks{position:absolute;left:14px;right:14px;top:30px;height:30px;pointer-events:none}
 .ticks .m{top:2px;border-radius:0}
 .ticks .yr{top:19px}
 /* month axis: one softly shaded band per month (alternating), the year at the start of January */
@@ -193,15 +216,23 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
   white-space:pre;padding:5px 8px;border-radius:6px;background:var(--tx);color:var(--bg);
   font-size:12px;line-height:1.35;font-weight:500;z-index:10;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .ticks span.yr{top:15px;font-weight:600}
-.dual-track{position:absolute;left:8px;right:8px;top:9px;height:4px;border-radius:2px;background:var(--bd)}
-.dual-track i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:2px}
-.dual input{position:absolute;left:0;top:0;height:22px;width:100%;margin:0;padding:0;border:0;background:none;
+/* the slider is the main control: thick track, large thumbs */
+.dual-track{position:absolute;left:14px;right:14px;top:10px;height:8px;border-radius:4px;background:var(--bd)}
+.dual-track i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:4px;min-width:4px}
+.dual input{position:absolute;left:7px;top:0;height:28px;width:calc(100% - 14px);margin:0;padding:0;border:0;background:none;
   -webkit-appearance:none;appearance:none;pointer-events:none}
-.dual input::-webkit-slider-runnable-track{background:none;height:22px}
+.dual input::-webkit-slider-runnable-track{background:none;height:28px}
 .dual input::-moz-range-track{background:none}
-.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;margin-top:3px;
-  border-radius:50%;background:var(--bg);border:2px solid var(--acc);cursor:grab}
-.dual input::-moz-range-thumb{pointer-events:auto;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc);cursor:grab}
+/* asymmetric thumbs: the start is a left half-pill, the end a right half-pill, set on either side of their day,
+   so that together they read as one pill and stay apart (never on top of each other) when the period is one day */
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:26px;margin-top:1px;
+  background:var(--card);border:3px solid var(--acc);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dual input::-moz-range-thumb{pointer-events:auto;width:9px;height:21px;background:var(--card);border:3px solid var(--acc);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#r0::-webkit-slider-thumb{border-radius:13px 2px 2px 13px;transform:translateX(-7px)}
+#r1::-webkit-slider-thumb{border-radius:2px 13px 13px 2px;transform:translateX(7px)}
+#r0::-moz-range-thumb{border-radius:13px 2px 2px 13px;transform:translateX(-7px)}
+#r1::-moz-range-thumb{border-radius:2px 13px 13px 2px;transform:translateX(7px)}
+.dual input:active::-webkit-slider-thumb{cursor:grabbing}
 .dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--acc);outline-offset:2px}
 .plan{--ico:var(--mut);--wall:color-mix(in srgb,var(--tx) 70%,var(--card));margin-top:16px;border-top:1px solid var(--bd);padding-top:14px}
 .plan svg{display:block;width:100%;height:auto}
@@ -266,18 +297,10 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </label>
  </div>
-<section class="card" id="sum"></section>
 <section class="card" id="tbl">
-  <h2 class="p-title">Plan de l'étage <span id="plan-per"></span></h2>
-  <div class="p-bar">
-    <p class="p-hint">Pour chercher une place libre, fais varier le <a href="#search" id="go-search">curseur de disponibilité sous le plan</a>.</p>
-    <label class="theme sw" title="Afficher ou masquer les clés sur le plan"><input type="checkbox" id="show-keys"><span class="track"></span>Afficher les clés</label>
-  </div>
-  <div class="plan-wrap"><div class="plan" id="plan"></div></div>
-  <div class="sym-leg" id="sym-leg"></div>
   <div class="search" id="search">
     <h2 class="s-title"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher une place libre</h2>
-    <p class="s-sub">Le plan montre aujourd’hui. Fais glisser le curseur ou choisis les dates : le plan et la liste montrent alors les places libres sur toute la période.</p>
+    <p class="s-sub">Fais glisser le curseur ou choisis les dates (par défaut, la semaine en cours) : tout ce cadre et le plan suivent la période choisie.</p>
     <div class="per">
       <div class="dual" id="dual">
         <div class="dual-track"><i id="dual-fill"></i></div>
@@ -290,10 +313,17 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
         <span>→</span>
         <span class="dwrap"><button type="button" class="datebtn" id="d1" data-which="1" aria-haspopup="dialog" aria-expanded="false" title="Choisir la date de fin"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="dl"></span></button></span>
       </span>
-      <button class="x" id="per-now" title="Revenir à aujourd’hui">Revenir à aujourd’hui</button>
+      <button class="x" id="per-now" title="Revenir à la semaine en cours">Revenir à cette semaine</button>
     </div>
+    <div class="sum-s" id="sum"></div>
     <div class="s-res" id="search-res"></div>
   </div>
+  <div class="p-bar">
+    <p class="p-hint" id="plan-per"></p>
+    <label class="theme sw" title="Afficher ou masquer les clés sur le plan"><input type="checkbox" id="show-keys"><span class="track"></span>Afficher les clés</label>
+  </div>
+  <div class="plan-wrap"><div class="plan" id="plan"></div>
+    <div class="plan leg-in" aria-label="Légende du plan"><div id="plan-leg"></div><div class="sym-leg" id="sym-leg"></div></div></div>
   <aside class="detail" id="detail"></aside>
 </section>
  <div id="app"></div>
@@ -441,20 +471,26 @@ function daysLabel(d){
     const y=Math.round(d*52), m=Math.round(d*52/12);
     return 'présence ponctuelle, ~'+(m>=2?`${m} j/mois`:`${y} j/an`);
 }
-function counts(b,key){
-    let f=0,t=0,o=0,held=0;
-    b.people.forEach(p=>{
-        if(active(p,key)){const k=kind(p);k==='full'?f++:k==='part'?t++:o++;held+=p.keys;}
-    });
-    return{f,t,o,held,free:Math.max(0,b.places-f-t-o),over:Math.max(0,f+t-b.places)};   // occasional visitors never overflow
+// day numbers of the period chosen with the slider
+const curRange=()=>[T0+Math.min(...period),T0+Math.max(...period)];
+// an office over the chosen period: people present at some point (by kind), seats in use
+// (people who follow each other share a seat), seats free over the whole period, keys held
+function counts(b){
+    const [A,B]=curRange(), seats=seatPlan(b,A,B);
+    let f=0,t=0,o=0;
+    b.people.forEach(p=>{if(occDays(p,A,B)){const k=kind(p);k==='full'?f++:k==='part'?t++:o++;}});
+    const used=Math.min(b.places,seats.length);
+    return{f,t,o,used,seats:seats.length,free:b.places-used,
+        over:seats.filter(st=>st.over).length,                 // occasional visitors never overflow
+        held:seats.reduce((a,st)=>a+st.keys,0)};
 }
 
 
 function summary(b){
-    const c=counts(b,today),n=c.f+c.t+c.o;
-    let t=`${n} ${n<=1?'personne':'personnes'} (${c.f} à temps plein, ${c.t} à temps partiel${c.o?`, ${c.o} ponctuelle${c.o>1?'s':''}`:''}), ${c.free} ${c.free<=1?'place libre':'places libres'} sur ${b.places}`;
+    const c=counts(b),n=c.f+c.t+c.o;
+    let t=`${n} ${n<=1?'personne':'personnes'} (${c.f} à temps plein, ${c.t} à temps partiel${c.o?`, ${c.o} ponctuelle${c.o>1?'s':''}`:''}), ${c.free} ${c.free<=1?'place libre':'places libres'} sur ${b.places}${period[0]===period[1]?'':' sur toute la période'}`;
     t=c.over?`<span class="warn">${t} — surcapacité (${c.over} en trop)</span>`:t;
-    if(b.keys!=null&&n>b.keys)t+=`<br><span class="pool-txt">Clés mutualisées : ${b.keys} ${b.keys>1?'clés':'clé'} pour ${n} personnes</span>`;
+    if(b.keys!=null&&c.seats>b.keys)t+=`<br><span class="pool-txt">Clés mutualisées : ${b.keys} ${b.keys>1?'clés':'clé'} pour ${c.seats} personnes</span>`;
     else if(b.keys!=null){const k=`Clés : ${c.held} ${c.held>1?'distribuées':'distribuée'} sur ${b.keys}`;
         t+='<br>'+(c.held>b.keys?`<span class="warn">${k} (${c.held-b.keys} de plus que les clés du bureau)</span>`:`${k}, ${b.keys-c.held} ${b.keys-c.held>1?'disponibles':'disponible'}`);}
     return t;
@@ -462,18 +498,19 @@ function summary(b){
 
 /* ---------- UI ---------- */
 function globalSummary(){
-  let places=0,f=0,t=0,o=0,free=0,keys=0,held=0;
-  const over=[],avail=[],byStatus={};
+  let places=0,f=0,t=0,o=0,free=0,keys=0,held=0,used=0;
+  const [A,B]=curRange(), dp=defaultPeriod(), thisWeek=Math.min(...period)===dp[0]&&Math.max(...period)===dp[1];
+  const when=thisWeek?'cette semaine':A===B?`le ${fmtDay(A)}`:`du ${fmtDay(A)} au ${fmtDay(B)}`;
+  const over=[],byStatus={};
   S.bureaux.forEach(b=>{
-    const c=counts(b,today),n=c.f+c.t+c.o,nm=b.name||'(sans nom)';
-    places+=b.places;f+=c.f;t+=c.t;o+=c.o;free+=c.free;keys+=b.keys||0;held+=c.held;
+    const c=counts(b),nm=b.name||'(sans nom)';
+    places+=b.places;f+=c.f;t+=c.t;o+=c.o;free+=c.free;keys+=b.keys||0;held+=c.held;used+=c.used;
     if(c.over)over.push([nm,c.over]);
-    else if(c.free>0)avail.push([nm,c.free]);
     b.people.forEach(p=>{
-      if(active(p,today)){const k=p.status?posLabel(p.status):'—';byStatus[k]=(byStatus[k]||0)+1;}
+      if(occDays(p,A,B)){const k=p.status?posLabel(p.status):'—';byStatus[k]=(byStatus[k]||0)+1;}
     });
   });
-  const n=f+t+o, pct=places?Math.round(n/places*100):0;
+  const n=f+t+o, pct=places?Math.round(used/places*100):0;
   const total=Math.max(places,n)||1, w=v=>(v/total*100).toFixed(2)+'%';
   const chips=(arr,cls)=>arr.map(([k,v])=>`<span class="chip ${cls}">${esc(k)} <b>${v}</b></span>`).join('');
   const st=Object.entries(byStatus).sort((a,b)=>b[1]-a[1]);
@@ -482,15 +519,14 @@ function globalSummary(){
     <div class="g-top">
       <div class="g-main">
         <div class="g-pct">${pct}<small>%</small></div>
-        <div class="g-sub">occupation aujourd’hui<br><b>${n}</b> / ${places} places</div>
+        <div class="g-sub">occupation ${when}<br><b>${used}</b> / ${places} places occupées</div>
       </div>
       <div class="g-stats">
         <div><b>${S.bureaux.length}</b><span>Bureaux</span></div>
         <div><b>${f}</b><span>Temps plein</span></div>
         <div><b>${t}</b><span>Temps partiel</span></div>
         <div><b>${o}</b><span>Ponctuel</span></div>
-        <div><b>${free}</b><span>Libres</span></div>
-        <div title="Clés des bureaux non distribuées aujourd’hui (${held} distribuées sur ${keys})"><b>${Math.max(0,keys-held)}</b><span>Clés dispo.</span></div>
+        <div title="Clés des bureaux non distribuées ${when} (${held} distribuées sur ${keys})"><b>${Math.max(0,keys-held)}</b><span>Clés dispo.</span></div>
       </div>
     </div>
     <div class="g-bar" title="Temps plein ${f}, temps partiel ${t}, présence ponctuelle ${o}, libres ${free}">
@@ -499,16 +535,8 @@ function globalSummary(){
       <i style="width:${w(o)};background:var(--occ)"></i>
       <i style="width:${w(free)};background:var(--free)"></i>
     </div>
-    <div class="leg">
-      <span><i style="background:var(--full)"></i>Temps plein (5 jours)</span>
-      <span><i style="background:var(--part)"></i>Temps partiel</span>
-      <span><i style="background:var(--occ)"></i>Présence ponctuelle</span>
-      <span><i style="background:var(--free)"></i>Place libre</span>
-    </div>
     ${over.length?`<div class="g-row"><span class="g-lbl warn">Surcapacité</span>${chips(over.map(([k,v])=>[k,'+'+v]),'over')}</div>`:''}
-    ${st.length?`<div class="g-row"><span class="g-lbl">Par statut</span>${chips(st,'')}</div>`:''}
-    ${avail.length?`<div class="g-row"><span class="g-lbl">Places libres</span>${chips(avail,'free')}</div>`:''}`;
-  officeTable();
+    ${st.length?`<div class="g-row"><span class="g-lbl">Par statut</span>${chips(st,'')}</div>`:''}`;   // free seats: listed by the search result below
 }
 
 // one box per office with one button per seat, coloured by who sits there today
@@ -523,7 +551,8 @@ const fmtDay=n=>{const [y,m,d]=isoOf(n).split('-');return `${d}/${m}/${y}`;};   
 const addMonths=(iso,k)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+k);return d.toISOString().slice(0,10);};
 const T0=dn(today);
 const rangeMax=()=>dn(addMonths(today,PERIOD_RANGE_MONTHS))-T0;
-const defaultPeriod=()=>[0,0];   // today: the slider takes over as soon as it is moved
+// the current week: from today to Sunday (the slider cannot go before today)
+const defaultPeriod=()=>[0,(7-new Date(T0*DAY).getUTCDay())%7];
 let period=defaultPeriod();
 
 // days a person occupies within [a,b] (day numbers). Same convention as the charts:
@@ -665,9 +694,9 @@ const SEAT_CELL=20, SEAT_GAP=3;
 const keyGlyph=(x,y,s=1,cls='kg')=>`<g class="${cls}" transform="translate(${x} ${y}) scale(${s})"><circle cx="-2.6" cy="0" r="1.7"/><path d="M-0.9 0H3.6M2.4 0V1.8M3.6 0V1.8"/></g>`;
 const keyLeg=`<svg class="kleg" viewBox="-5.5 -3 11 6" width="20" height="11" aria-hidden="true">${keyGlyph(0,0)}</svg>`;
 const poolLeg=`<svg class="kleg" viewBox="-14 -5 28 10" width="34" height="12" aria-hidden="true"><path d="M-9 0H9" style="stroke:var(--part);stroke-width:1.6"/>${[-9,9].map(x=>`<g class="kpool"><circle cx="${x}" cy="0" r="4.2"/>${keyGlyph(x,0,.8)}</g>`).join('')}</svg>`;
-const KEY_ROW=10;
-// keys on the plan: shown or hidden with the switch under the plan title (remembered in this browser)
-let showKeys=localStorage.getItem('show-keys')==='1';   // hidden by default   // room under a seat for its key mark
+const KEY_ROW=10;   // room under a seat for its key mark
+// keys on the plan: shown or hidden with the switch above the plan
+let showKeys=false;   // hidden each time the page opens
 // geometry of the seats of an office: columns, rows and height, with or without the key row
 // (the key row shrinks down to 7 px when the office is too short for it)
 function seatGrid(n,w,keys,hmax=Infinity){
@@ -721,7 +750,7 @@ function planHTML(A,B){
     const seats=seatPlan(b,A,B), [mx,my,mw,mh]=PLAN_MAIN[n]||[x,y,w,h];
     const cells=seats.map((st,k)=>{
       const p=st.people[0].p, lines=st.people.map(({p,r})=>personTip(p,r,len>1));
-      if(st.days<len)lines.push('libre une partie de la période');
+      if(st.days<len)lines.push('partiellement disponible');
       if(st.over)lines.push('surcapacité'); else if(k>=b.places)lines.push('en plus de la capacité');
       return {cls:kind(p)+(st.days<len?' partial':'')+(st.over?' extra':''),keys:showKeys?st.keys:0,
         sym:POS_SYMBOL[p.status]||'',tip:lines.join('\n')};
@@ -751,7 +780,7 @@ function planHTML(A,B){
     <span><i style="background:var(--part)"></i>Temps partiel</span>
     <span><i style="background:var(--occ)"></i>Présence ponctuelle</span>
     <span><i style="background:var(--free);opacity:.55"></i>Place libre</span>
-    <span><i style="background:var(--full);background-image:repeating-linear-gradient(135deg,transparent 0 3px,rgba(255,255,255,.45) 3px 5px)"></i>Occupée une partie de la période</span>
+    <span><i style="background:var(--full);background-image:repeating-linear-gradient(135deg,transparent 0 3px,rgba(255,255,255,.45) 3px 5px)"></i>Partiellement disponible</span>
     <span><i style="background:color-mix(in srgb,var(--tx) 22%,var(--card));box-shadow:inset 0 0 0 1px var(--wall)"></i>Hors équipe</span>
     ${showKeys?`<span><i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--key)"></i>Encadré : a au moins une clé</span>
     <span>${keyLeg}Sous une place : clés détenues ; sous le numéro : clés disponibles</span>
@@ -764,11 +793,14 @@ function officeTable(){
   if(!S.bureaux.length){el.hidden=true;return;}
   el.hidden=false;
   updateSlider();
+  globalSummary();   // follows the slider period
   const A=T0+Math.min(...period), B=T0+Math.max(...period), len=B-A+1, single=len===1;
   const sym=(k,label)=>`<span><b>${POS_SYMBOL[k]}</b>${esc(label||posLabel(k))}</span>`;
   $('#sym-leg').innerHTML=sym('Internship')+sym('PhD')+sym('PostDoc')+sym('E/C',PERMANENT_LABEL)+sym('Associed','Chercheur·e·s associé·e·s ou invité·e·s');
   $('#plan').innerHTML=planHTML(A,B);
-  $('#plan-per').textContent=single?(A===T0?`aujourd’hui, le ${fmtDay(A)}`:`le ${fmtDay(A)}`):`du ${fmtDay(A)} au ${fmtDay(B)}`;
+  $('#plan-leg').replaceChildren(...$('#plan').querySelectorAll('.plan-leg'));   // legend: in the corner box
+  const dp=defaultPeriod(), thisWeek=Math.min(...period)===dp[0]&&Math.max(...period)===dp[1];
+  $('#plan-per').innerHTML=`L’occupation du plan suit les dates du curseur ci-dessus : ${single?`le <b>${fmtDay(A)}</b>`:`du <b>${fmtDay(A)}</b> au <b>${fmtDay(B)}</b>`}${thisWeek?' (semaine en cours)':''}.`;
   // search result: offices with a seat free over the whole period, then those free for part of it
   const full=[], part=[];
   S.bureaux.forEach(b=>{
@@ -779,8 +811,8 @@ function officeTable(){
   const chipsOf=(l,cls)=>l.length?l.map(([b,n])=>`<span class="chip ${cls}" data-go="${b.id}" title="Voir le bureau ${esc(b.name)}">${esc(b.name)} <b>${n}</b></span>`).join('')
     :'<span class="none">aucun bureau</span>';
   const nFree=full.reduce((a,[,n])=>a+n,0);
-  $('#search-res').innerHTML=`<div class="row"><span class="lbl">${nFree} ${nFree>1?'places libres':'place libre'} ${single?(A===T0?'aujourd’hui':'ce jour-là'):'sur toute la période'}</span>${chipsOf(full,'free')}</div>`
-    +(single?'':`<div class="row"><span class="lbl">Libres une partie de la période</span>${chipsOf(part,'')}</div>`);
+  $('#search-res').innerHTML=`<div class="row"><span class="lbl">${nFree} ${nFree>1?'places libres':'place libre'} ${single?'ce jour-là':'sur toute la période'}</span>${chipsOf(full,'free')}</div>`
+    +(single||!part.length?'':`<div class="row"><span class="lbl">Partiellement disponibles</span>${chipsOf(part,'')}</div>`);
   // selected offices, in the order of the office list
   const sel=S.bureaux.filter(x=>selected.includes(x.id)), d=$('#detail'), W=Math.max(160,d.clientWidth-70);
   selected=sel.map(x=>x.id);
@@ -941,7 +973,7 @@ function sortOffices(){
 }
 
 function render(){
-  globalSummary();
+  officeTable();   // draws the summary too
 }
 
 /* ---------- Light / dark mode (remembered in this browser; default follows the system) ---------- */
@@ -956,8 +988,8 @@ function setTheme(light){
 }
 $('#theme').addEventListener('change',e=>setTheme(e.target.checked));
 $('#show-keys').checked=showKeys;
-$('#show-keys').addEventListener('change',e=>{showKeys=e.target.checked;localStorage.setItem('show-keys',showKeys?'1':'0');officeTable();});
-$('#go-search').addEventListener('click',e=>{e.preventDefault();$('#search').scrollIntoView({behavior:'smooth',block:'center'});});
+$('#show-keys').addEventListener('change',e=>{showKeys=e.target.checked;officeTable();});
+localStorage.removeItem('show-keys');   // the choice used to be remembered
 
 /* ---------- Development: reload the page when grist-widget.html is saved ----------
    Only when the page is served from this computer (127.0.0.1 / localhost), never once hosted. */
