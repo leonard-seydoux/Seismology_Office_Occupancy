@@ -6,10 +6,10 @@
 <title>Occupation des bureaux de l'équipe sismologie</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#000000;--card:#191919;--tx:#f1f1f1;--mut:#a1a1a1;--bd:#353535;--acc:#f1f1f1;--inp:#252525;--full:#ff4d4f;--part:#ff9f43;--free:#3fc477;
+--bg:#000000;--card:#191919;--tx:#f1f1f1;--mut:#a1a1a1;--bd:#353535;--acc:#f1f1f1;--inp:#252525;--full:#ff4d4f;--part:#ff9f43;--occ:#22d3ee;--free:#3fc477;
 color-scheme:dark}
 :root[data-theme="light"]{
---bg:#f4f4f6;--card:#ffffff;--tx:#1c1c1e;--mut:#6b6b72;--bd:#dcdce1;--acc:#1c1c1e;--inp:#f0f0f3;--full:#e5484d;--part:#f08c00;--free:#2f9e5b;
+--bg:#f4f4f6;--card:#ffffff;--tx:#1c1c1e;--mut:#6b6b72;--bd:#dcdce1;--acc:#1c1c1e;--inp:#f0f0f3;--full:#e5484d;--part:#f08c00;--occ:#0aa5c2;--free:#2f9e5b;
 color-scheme:light}
 .theme{display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--mut);font-size:12px;user-select:none}
 .theme .ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -41,20 +41,22 @@ button.pri{background:var(--acc);color:var(--bg);border-color:var(--acc);font-we
 button.x{padding:2px 8px;color:var(--mut)}
 button:disabled{opacity:.45;cursor:default}
 input{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;min-width:0;width:100%;box-sizing:border-box}
-/* the detail panel sits in the empty top-left corner of the plan (coordinates in % of the plan's viewBox) */
+/* the detail panel sits below the plan and its legends */
 .plan-wrap{position:relative;margin-top:16px}
 .plan-wrap .plan{margin:0;border:0;padding:0}
-.detail{position:absolute;left:1%;top:1.5%;width:66%;max-height:32%;overflow:auto;padding:10px 14px;border-radius:10px}
-.detail:not(.empty){background:var(--card);border:1px solid var(--bd);box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.detail.empty{width:40%}
+.detail{margin-top:14px;padding:10px 14px;border-radius:10px}
+.detail:not(.empty){background:var(--card);border:1px solid var(--bd)}
 .detail .hint{color:var(--mut);font-size:13px;font-style:italic;margin:8px 0}
 .dt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;margin-bottom:6px}
 .dt-hd small{font-size:13px;color:var(--mut)}
+.dt-one+.dt-one{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.dt-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut);font-size:12.5px;margin-bottom:8px}
+kbd{font:inherit;font-size:11px;border:1px solid var(--bd);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--inp);color:var(--tx)}
+.plan svg{user-select:none;-webkit-user-select:none}
 .detail .sum{font-size:12.5px}
 .detail .tl-row{grid-template-columns:52px 1fr;gap:6px}
 .plan .hoverring{fill:none;stroke:var(--tx);stroke-width:4;pointer-events:none}
 .plan .selring{fill:none;stroke:var(--acc);stroke-width:6;pointer-events:none}
-@media (max-width:760px){.detail{position:static;width:auto;max-height:none;margin-top:10px}.detail.empty{width:auto}}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px}
 .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .hd span{color:var(--tx);font-size:16px}.sp{flex:1}
@@ -112,7 +114,7 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .chip.over b{color:var(--full)}
 /* one box per office, one button per seat (occupancy today) */
 #tbl{padding:12px}
-.search{border:2px solid var(--acc);padding:16px 18px}
+.search{border:2px solid var(--acc);border-radius:12px;padding:16px 18px;margin-top:16px}
 .s-title{display:flex;align-items:center;gap:8px;font-size:19px;margin:0 0 4px}
 .s-title .ci{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .s-sub{color:var(--mut);margin:0 0 12px;font-size:13px}
@@ -173,6 +175,7 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 60%,transparent)}
 .tl-bar.full{background:var(--full)}
 .tl-bar.part{background:var(--part)}
+.tl-bar.occ{background:var(--occ)}
 .tl-bar>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 7px;
   line-height:24px;font-size:11.5px;font-weight:600;color:#fff}
 .tl-bar:hover{outline:2px solid var(--tx);outline-offset:1px;z-index:1}
@@ -212,6 +215,7 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .plan .pseat rect{fill:var(--free);opacity:.55}
 .plan .pseat.full rect{fill:var(--full);opacity:1}
 .plan .pseat.part rect{fill:var(--part);opacity:1}
+.plan .pseat.occ rect{fill:var(--occ);opacity:1}
 .plan .pseat rect.hatch{fill:url(#stripes)}
 .plan .pseat.extra rect{stroke:var(--full);stroke-width:2;stroke-dasharray:4 3}
 .plan .pseat text{font-size:10px;font-weight:700;fill:#fff}
@@ -239,29 +243,30 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
     </label>
  </div>
 <section class="card" id="sum"></section>
-<section class="card search" id="search">
-  <h2 class="s-title"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher une place libre</h2>
-  <p class="s-sub">Choisis une période avec le curseur ou les dates : le plan et la liste ci-dessous montrent les places libres sur toute cette période.</p>
-  <div class="per">
-        <div class="dual" id="dual">
-      <div class="dual-track"><i id="dual-fill"></i></div>
-      <div class="ticks" id="ticks"></div>
-      <input type="range" id="r0" min="0" max="0" value="0" aria-label="Début de la période">
-      <input type="range" id="r1" min="0" max="0" value="0" aria-label="Fin de la période">
-    </div>
-    <span class="per-dates">
-      <span class="dwrap"><button type="button" class="datebtn" id="d0" data-which="0" aria-haspopup="dialog" aria-expanded="false" title="Choisir la date de début"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="dl"></span></button></span>
-      <span>→</span>
-      <span class="dwrap"><button type="button" class="datebtn" id="d1" data-which="1" aria-haspopup="dialog" aria-expanded="false" title="Choisir la date de fin"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="dl"></span></button></span>
-    </span>
-    <button class="x" id="per-now" title="Revenir aux 6 prochains mois">Réinitialiser</button>
-  </div>
-  <div class="s-res" id="search-res"></div>
-</section>
 <section class="card" id="tbl">
   <h2 class="p-title">Plan de l'étage <span id="plan-per"></span></h2>
-  <div class="plan-wrap"><div class="plan" id="plan"></div><aside class="detail" id="detail"></aside></div>
+  <div class="plan-wrap"><div class="plan" id="plan"></div></div>
   <div class="sym-leg" id="sym-leg"></div>
+  <div class="search" id="search">
+    <h2 class="s-title"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher une place libre</h2>
+    <p class="s-sub">Le plan montre aujourd’hui. Fais glisser le curseur ou choisis les dates : le plan et la liste montrent alors les places libres sur toute la période.</p>
+    <div class="per">
+      <div class="dual" id="dual">
+        <div class="dual-track"><i id="dual-fill"></i></div>
+        <div class="ticks" id="ticks"></div>
+        <input type="range" id="r0" min="0" max="0" value="0" aria-label="Début de la période">
+        <input type="range" id="r1" min="0" max="0" value="0" aria-label="Fin de la période">
+      </div>
+      <span class="per-dates">
+        <span class="dwrap"><button type="button" class="datebtn" id="d0" data-which="0" aria-haspopup="dialog" aria-expanded="false" title="Choisir la date de début"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="dl"></span></button></span>
+        <span>→</span>
+        <span class="dwrap"><button type="button" class="datebtn" id="d1" data-which="1" aria-haspopup="dialog" aria-expanded="false" title="Choisir la date de fin"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="dl"></span></button></span>
+      </span>
+      <button class="x" id="per-now" title="Revenir à aujourd’hui">Revenir à aujourd’hui</button>
+    </div>
+    <div class="s-res" id="search-res"></div>
+  </div>
+  <aside class="detail" id="detail"></aside>
 </section>
  <div id="app"></div>
 </main>
@@ -397,20 +402,27 @@ const active=(p,key)=>{
     return endsOnFirst ? endMonth>month : endMonth>=month;
 };
 
+// Attendance: full time (5 days a week), part time, or occasional (under one day a week,
+// e.g. 0.2 = about ten days a year)
+function kind(p){return +p.days>=5?'full':+p.days<1?'occ':'part';}
+function daysLabel(d){
+    d=+d; if(d>=5)return 'temps plein';
+    if(d>=1)return `${String(d).replace('.',',')} j/sem.`;
+    const y=Math.round(d*52), m=Math.round(d*52/12);
+    return 'présence ponctuelle, ~'+(m>=2?`${m} j/mois`:`${y} j/an`);
+}
 function counts(b,key){
-    let f=0,t=0;
+    let f=0,t=0,o=0;
     b.people.forEach(p=>{
-        if(active(p,key)){
-            (+p.days>=5)?f++:t++;
-        }
+        if(active(p,key)){const k=kind(p);k==='full'?f++:k==='part'?t++:o++;}
     });
-    return{f,t,free:Math.max(0,b.places-f-t)};
+    return{f,t,o,free:Math.max(0,b.places-f-t-o)};
 }
 
 
 function summary(b){
-    const c=counts(b,today),n=c.f+c.t;
-    let t=`${n} ${n<=1?'personne':'personnes'} (${c.f} à temps plein, ${c.t} à temps partiel), ${c.free} ${c.free<=1?'place libre':'places libres'} sur ${b.places}`;
+    const c=counts(b,today),n=c.f+c.t+c.o;
+    let t=`${n} ${n<=1?'personne':'personnes'} (${c.f} à temps plein, ${c.t} à temps partiel${c.o?`, ${c.o} ponctuelle${c.o>1?'s':''}`:''}), ${c.free} ${c.free<=1?'place libre':'places libres'} sur ${b.places}`;
     return n>b.places
         ?`<span class="warn">${t} — surcapacité (${n-b.places} en trop)</span>`
         :t;
@@ -418,18 +430,18 @@ function summary(b){
 
 /* ---------- UI ---------- */
 function globalSummary(){
-  let places=0,f=0,t=0,free=0;
+  let places=0,f=0,t=0,o=0,free=0;
   const over=[],avail=[],byStatus={};
   S.bureaux.forEach(b=>{
-    const c=counts(b,today),n=c.f+c.t,nm=b.name||'(sans nom)';
-    places+=b.places;f+=c.f;t+=c.t;free+=c.free;
+    const c=counts(b,today),n=c.f+c.t+c.o,nm=b.name||'(sans nom)';
+    places+=b.places;f+=c.f;t+=c.t;o+=c.o;free+=c.free;
     if(n>b.places)over.push([nm,n-b.places]);
     else if(c.free>0)avail.push([nm,c.free]);
     b.people.forEach(p=>{
       if(active(p,today)){const k=p.status?posLabel(p.status):'—';byStatus[k]=(byStatus[k]||0)+1;}
     });
   });
-  const n=f+t, pct=places?Math.round(n/places*100):0;
+  const n=f+t+o, pct=places?Math.round(n/places*100):0;
   const total=Math.max(places,n)||1, w=v=>(v/total*100).toFixed(2)+'%';
   const chips=(arr,cls)=>arr.map(([k,v])=>`<span class="chip ${cls}">${esc(k)} <b>${v}</b></span>`).join('');
   const st=Object.entries(byStatus).sort((a,b)=>b[1]-a[1]);
@@ -444,17 +456,20 @@ function globalSummary(){
         <div><b>${S.bureaux.length}</b><span>Bureaux</span></div>
         <div><b>${f}</b><span>Temps plein</span></div>
         <div><b>${t}</b><span>Temps partiel</span></div>
+        <div><b>${o}</b><span>Ponctuel</span></div>
         <div><b>${free}</b><span>Libres</span></div>
       </div>
     </div>
-    <div class="g-bar" title="Temps plein ${f}, temps partiel ${t}, libres ${free}">
+    <div class="g-bar" title="Temps plein ${f}, temps partiel ${t}, présence ponctuelle ${o}, libres ${free}">
       <i style="width:${w(f)};background:var(--full)"></i>
       <i style="width:${w(t)};background:var(--part)"></i>
+      <i style="width:${w(o)};background:var(--occ)"></i>
       <i style="width:${w(free)};background:var(--free)"></i>
     </div>
     <div class="leg">
       <span><i style="background:var(--full)"></i>Temps plein (5 jours)</span>
       <span><i style="background:var(--part)"></i>Temps partiel</span>
+      <span><i style="background:var(--occ)"></i>Présence ponctuelle</span>
       <span><i style="background:var(--free)"></i>Place libre</span>
     </div>
     ${over.length?`<div class="g-row"><span class="g-lbl warn">Surcapacité</span>${chips(over.map(([k,v])=>[k,'+'+v]),'over')}</div>`:''}
@@ -475,7 +490,7 @@ const fmtDay=n=>{const [y,m,d]=isoOf(n).split('-');return `${d}/${m}/${y}`;};   
 const addMonths=(iso,k)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+k);return d.toISOString().slice(0,10);};
 const T0=dn(today);
 const rangeMax=()=>dn(addMonths(today,PERIOD_RANGE_MONTHS))-T0;
-const defaultPeriod=()=>[0,Math.min(dn(addMonths(today,6))-T0,rangeMax())];
+const defaultPeriod=()=>[0,0];   // today: the slider takes over as soon as it is moved
 let period=defaultPeriod();
 
 // days a person occupies within [a,b] (day numbers). Same convention as the charts:
@@ -502,7 +517,7 @@ function seatPlan(b,A,B){
   return seats;
 }
 const personTip=(p,r,withDates)=>[p.name||'(sans nom)', posLabel(p.status||''),
-  +p.days>=5?'temps plein':`${p.days} j/sem.`, withDates?`${fmtDay(r[0])} → ${fmtDay(r[1])}`:''].filter(Boolean).join(', ');
+  daysLabel(p.days), withDates?`${fmtDay(r[0])} → ${fmtDay(r[1])}`:''].filter(Boolean).join(', ');
 
 // Month axis for days [A, A+span]: ticks on the 1st of each month (taller with the year under
 // each January), month names centred between ticks (initial only when narrow). W = width in px.
@@ -529,7 +544,7 @@ function timelineHTML(b,A,B,W){
   let rows='';
   for(let i=0;i<n;i++){
     const st=seats[i], extra=i>=b.places;
-    const bars=(st?st.people:[]).map(({p,r})=>`<div class="tl-bar ${+p.days>=5?'full':'part'}" data-pid="${p.id}"
+    const bars=(st?st.people:[]).map(({p,r})=>`<div class="tl-bar ${kind(p)}" data-pid="${p.id}"
         style="left:${pos(r[0])}%;width:${(r[1]-r[0]+1)/len*100}%" data-tip="${esc(personTip(p,r,true))}">
         <span>${esc(p.name||'(sans nom)')}${esc(POS_SYMBOL[p.status]?' ('+POS_SYMBOL[p.status]+')':'')}</span></div>`).join('');
     rows+=`<div class="tl-row"><span class="tl-lbl${extra?' warn':''}">${extra?'En trop':'Place '+(i+1)}</span>
@@ -636,13 +651,13 @@ function planHTML(A,B){
     // offices that are not in the Bureaux table do not belong to the team: grey
     if(!b)return `<g class="room svc-room"><title>${name?`Bureau ${esc(name)}\nhors équipe`:''}</title>${roomShape(r,'wall')}<text class="${name?'nm':'rid'}" x="${cx}" y="${cy}">${esc(name??n)}</text></g>`;
     // one sub-cell per seat, coloured like the seat buttons above
-    if(b.id===selected)selRing=roomShape(r,'selring');   // drawn last, above the neighbouring walls
+    if(selected.includes(b.id))selRing+=roomShape(r,'selring');   // drawn last, above the neighbouring walls
     const seats=seatPlan(b,A,B), [mx,my,mw,mh]=PLAN_MAIN[n]||[x,y,w,h];
     const cells=seats.map((st,k)=>{
       const p=st.people[0].p, lines=st.people.map(({p,r})=>personTip(p,r,len>1));
       if(st.days<len)lines.push('libre une partie de la période');
       if(k>=b.places)lines.push('surcapacité');
-      return {cls:(+p.days>=5?'full':'part')+(st.days<len?' partial':'')+(k>=b.places?' extra':''),
+      return {cls:kind(p)+(st.days<len?' partial':'')+(k>=b.places?' extra':''),
         sym:POS_SYMBOL[p.status]||'',tip:lines.join('\n')};
     }).concat(Array.from({length:Math.max(0,b.places-seats.length)},()=>({cls:'free',sym:'',tip:'Libre sur toute la période'})));
     return `<g class="room off" data-go="${b.id}">${roomShape(r,'wall')}
@@ -656,6 +671,7 @@ function planHTML(A,B){
     ${PLAN_CORRIDORS.map(r=>rect(r,'cor')).join('')}${PLAN_SERVICE.map(r=>rect(r,'svc')).join('')}${PLAN_WC.map(r=>`<g class="room svc-room">${rect(r,'wall')}</g>`).join('')}${rooms}${PLAN_STAIRS.map(stairsSVG).join('')}${PLAN_WALLS.map(r=>rect(r,'blk')).join('')}${PLAN_LINES.map(([a,b,c,d])=>`<path class="wl" d="M${a} ${b}L${c} ${d}"/>`).join('')}${PLAN_ICONS.map(([k,x,y,z])=>iconSVG(k,x,y,z)).join('')}${PLAN_LABELS.map(([x,y,t])=>`<text class="plbl" x="${x}" y="${y}">${t.split('\n').map((l,k)=>`<tspan x="${x}" dy="${k?16:0}">${esc(l)}</tspan>`).join('')}</text>`).join('')}${selRing}</svg>
     <div class="plan-leg"><span><i style="background:var(--full)"></i>Temps plein</span>
     <span><i style="background:var(--part)"></i>Temps partiel</span>
+    <span><i style="background:var(--occ)"></i>Présence ponctuelle</span>
     <span><i style="background:var(--free);opacity:.55"></i>Place libre</span>
     <span><i style="background:var(--full);background-image:repeating-linear-gradient(135deg,transparent 0 3px,rgba(255,255,255,.45) 3px 5px)"></i>Occupée une partie de la période</span>
     <span><i style="background:color-mix(in srgb,var(--tx) 22%,var(--card));box-shadow:inset 0 0 0 1px var(--wall)"></i>Hors équipe</span></div>`;
@@ -672,7 +688,7 @@ function officeTable(){
   $('#sym-leg').innerHTML=sym('Internship')+sym('PhD')+sym('PostDoc')+sym('E/C',PERMANENT_LABEL)
     ;
   $('#plan').innerHTML=planHTML(A,B);
-  $('#plan-per').textContent=single?`le ${fmtDay(A)}`:`du ${fmtDay(A)} au ${fmtDay(B)}`;
+  $('#plan-per').textContent=single?(A===T0?`aujourd’hui, le ${fmtDay(A)}`:`le ${fmtDay(A)}`):`du ${fmtDay(A)} au ${fmtDay(B)}`;
   // search result: offices with a seat free over the whole period, then those free for part of it
   const full=[], part=[];
   S.bureaux.forEach(b=>{
@@ -683,14 +699,18 @@ function officeTable(){
   const chipsOf=(l,cls)=>l.length?l.map(([b,n])=>`<span class="chip ${cls}" data-go="${b.id}" title="Voir le bureau ${esc(b.name)}">${esc(b.name)} <b>${n}</b></span>`).join('')
     :'<span class="none">aucun bureau</span>';
   const nFree=full.reduce((a,[,n])=>a+n,0);
-  $('#search-res').innerHTML=`<div class="row"><span class="lbl">${nFree} ${nFree>1?'places libres':'place libre'} sur toute la période</span>${chipsOf(full,'free')}</div>`
+  $('#search-res').innerHTML=`<div class="row"><span class="lbl">${nFree} ${nFree>1?'places libres':'place libre'} ${single?(A===T0?'aujourd’hui':'ce jour-là'):'sur toute la période'}</span>${chipsOf(full,'free')}</div>`
     +(single?'':`<div class="row"><span class="lbl">Libres une partie de la période</span>${chipsOf(part,'')}</div>`);
-  const b=S.bureaux.find(x=>x.id===selected), d=$('#detail');
-  if(!b)selected=null;
-  d.classList.toggle('empty',!b);
-  d.innerHTML=b?detailHTML(b,A,B,Math.max(160,d.clientWidth-70))
-    :'<p class="hint">Cliquer sur un bureau du plan pour afficher le détail de ses places sur la période.</p>';
-  document.querySelectorAll('.plan .room.off').forEach(g=>g.classList.toggle('sel',g.dataset.go===selected));
+  // selected offices, in the order of the office list
+  const sel=S.bureaux.filter(x=>selected.includes(x.id)), d=$('#detail'), W=Math.max(160,d.clientWidth-70);
+  selected=sel.map(x=>x.id);
+  d.classList.toggle('empty',!sel.length);
+  d.innerHTML=sel.length
+    ?(sel.length>1?`<div class="dt-bar"><span>${sel.length} bureaux sélectionnés</span><button class="x" data-close="all">Tout fermer</button></div>`:'')
+      +sel.map(b=>detailHTML(b,A,B,W)).join('')
+      +(sel.length===1?'<p class="hint"><kbd>Maj</kbd> + clic sur d’autres bureaux pour les comparer.</p>':'')
+    :'<p class="hint">Cliquer sur un bureau du plan pour afficher le détail de ses places sur la période. <kbd>Maj</kbd> + clic pour en sélectionner plusieurs.</p>';
+  document.querySelectorAll('.plan .room.off').forEach(g=>g.classList.toggle('sel',selected.includes(g.dataset.go)));
 }
 
 function updateSlider(){
@@ -793,8 +813,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();});
 
-// click on an office of the plan: show its details in the panel on the right (click again to close)
-let selected=null;
+// click on an office of the plan: show its details in the panel below the plan (click again to close);
+// Shift + click adds or removes an office, to compare several
+let selected=[];
 // hover on an office: its outline is redrawn on top of the plan, above the neighbouring walls
 $('#plan').addEventListener('mouseover',e=>{
   const g=e.target.closest('.room.off'), svg=$('#plan svg'); if(!svg)return;
@@ -807,22 +828,25 @@ $('#plan').addEventListener('mouseover',e=>{
 });
 $('#plan').addEventListener('mouseleave',()=>{const r=$('#plan .hoverring');if(r)r.remove();});
 const onOfficeClick=e=>{
-  if(e.target.closest('#detail-close')){selected=null;officeTable();return;}
-  const t=e.target.closest('[data-go]'); if(!t)return;
-  selected=selected===t.dataset.go&&!t.closest('#detail')?null:t.dataset.go;
+  const c=e.target.closest('[data-close]');
+  if(c){selected=c.dataset.close==='all'?[]:selected.filter(id=>id!==c.dataset.close);officeTable();return;}
+  // an office of the plan, or an office chip of the search result (the handler runs once, here:
+  // the chips are redrawn by officeTable, so a second handler would see a detached element)
+  const t=e.target.closest('[data-go]'); if(!t||t.closest('#detail'))return;
+  const id=t.dataset.go, on=selected.includes(id), chip=!!t.closest('#search');
+  if(e.shiftKey)selected=on?selected.filter(x=>x!==id):[...selected,id];
+  else selected=on&&selected.length===1&&!chip?[]:[id];
   officeTable();
+  if(selected.includes(id))$('#detail').scrollIntoView({behavior:'smooth',block:'nearest'});   // the panel is below the plan
 };
 $('#tbl').addEventListener('click',onOfficeClick);
-// click on an office of the search result: show it on the plan
-$('#search').addEventListener('click',e=>{const t=e.target.closest('.s-res [data-go]');
-  if(t){selected=t.dataset.go;officeTable();$('#tbl').scrollIntoView({behavior:'smooth',block:'start'});}});
 
 // details of the selected office: summary line and one timeline row per seat
 function detailHTML(b,A,B,W){
-  return `<div class="dt-hd"><span>Bureau ${esc(b.name||'(sans nom)')} <small>(capacité ${b.places} ${b.places>1?'places':'place'})</small></span>
-      <button class="x" id="detail-close" title="Fermer" aria-label="Fermer le détail">✕</button></div>
+  return `<div class="dt-one"><div class="dt-hd"><span>Bureau ${esc(b.name||'(sans nom)')} <small>(capacité ${b.places} ${b.places>1?'places':'place'})</small></span>
+      <button class="x" data-close="${b.id}" title="Fermer" aria-label="Fermer le détail du bureau ${esc(b.name||'')}">✕</button></div>
     <div class="sum">${summary(b)}</div>
-    <div class="tl" aria-label="Disponibilité de chaque place sur la période choisie">${timelineHTML(b,A,B,W)}</div>`;
+    <div class="tl" aria-label="Disponibilité de chaque place sur la période choisie">${timelineHTML(b,A,B,W)}</div></div>`;
 }
 
 // offices in ascending order (321, 322, 323… ; numeric-aware), unnamed offices stay at the end
