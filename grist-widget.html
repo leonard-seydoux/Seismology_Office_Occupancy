@@ -170,7 +170,7 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .tl-axis .m{top:13px}
 .tl-axis .yr{top:-1px}
 .tl-track{position:relative;height:24px;border-radius:6px;background:color-mix(in srgb,var(--free) 45%,transparent)}
-.tl-track.extra{background:var(--inp);outline:1px dashed var(--full)}
+.tl-track.extra{background:var(--inp)}
 .tl-bar{position:absolute;top:0;bottom:0;border-radius:6px;cursor:default;min-width:3px;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 60%,transparent)}
 .tl-bar.full{background:var(--full)}
@@ -217,7 +217,7 @@ select[data-f="status"]{padding-left:6px;font-weight:500}
 .plan .pseat.part rect{fill:var(--part);opacity:1}
 .plan .pseat.occ rect{fill:var(--occ);opacity:1}
 .plan .pseat rect.hatch{fill:url(#stripes)}
-.plan .pseat.extra rect{stroke:var(--full);stroke-width:2;stroke-dasharray:4 3}
+.plan .pseat.extra rect{stroke:var(--tx);stroke-width:2}
 .plan .pseat text{font-size:10px;font-weight:700;fill:#fff}
 .plan .pseat:hover rect:first-of-type{stroke:var(--tx);stroke-width:2}
 .plan .room .pseat text{pointer-events:none}
@@ -298,18 +298,18 @@ const T={offices:'Bureaux',people:'Personnes'};   // names found in the document
 const PERMANENT_LABEL='Permanents';
 const POSITION_GROUPS=[
     ['Non-permanents',['Internship','PhD','PostDoc']],
-    [PERMANENT_LABEL,['E/C','C','ITA','Associed']],
-    ['Autres',['Invited']]
+    [PERMANENT_LABEL,['E/C','C','ITA']],
+    ['Autres',['Associed','Invited']]
 ];
 const POSITIONS=POSITION_GROUPS.flatMap(([,l])=>l);
 // values are stored in Grist as above; this is how they are shown on the page
 const POS_LABEL={'Internship':'Stagiaire','PhD':'Doctorant·e','PostDoc':'Post-doc','E/C':'E/C','C':'C','ITA':'ITA',
-    'Permanent':'Permanent·e','Associed':'Associé·e','Invited':'Invité·e'};
-// E/C, C, ITA and associates are not told apart on the page: all shown as permanent staff
+    'Permanent':'Permanent·e','Associed':'Chercheur·e associé·e','Invited':'Invité·e'};
+// E/C, C and ITA are not told apart on the page: all shown as permanent staff
 const posLabel=v=>POS_SYMBOL[v]==='P'?'Permanent·e':(POS_LABEL[v]||v);
 // short symbol shown in the seat buttons
 // all permanent staff share one symbol (the older "Permanent" value too)
-const POS_SYMBOL={'Internship':'S','PhD':'D','PostDoc':'PD','E/C':'P','C':'P','ITA':'P','Permanent':'P','Associed':'P'};
+const POS_SYMBOL={'Internship':'S','PhD':'D','PostDoc':'PD','E/C':'P','C':'P','ITA':'P','Permanent':'P','Associed':'A'};
 const api=()=>grist.docApi;
 const isEmptyPerson=p=>!p.name&&!p.start&&!p.end&&!p.status;
 // Grist Date columns hold seconds since epoch (UTC midnight)
@@ -416,15 +416,15 @@ function counts(b,key){
     b.people.forEach(p=>{
         if(active(p,key)){const k=kind(p);k==='full'?f++:k==='part'?t++:o++;}
     });
-    return{f,t,o,free:Math.max(0,b.places-f-t-o)};
+    return{f,t,o,free:Math.max(0,b.places-f-t-o),over:Math.max(0,f+t-b.places)};   // occasional visitors never overflow
 }
 
 
 function summary(b){
     const c=counts(b,today),n=c.f+c.t+c.o;
     let t=`${n} ${n<=1?'personne':'personnes'} (${c.f} à temps plein, ${c.t} à temps partiel${c.o?`, ${c.o} ponctuelle${c.o>1?'s':''}`:''}), ${c.free} ${c.free<=1?'place libre':'places libres'} sur ${b.places}`;
-    return n>b.places
-        ?`<span class="warn">${t} — surcapacité (${n-b.places} en trop)</span>`
+    return c.over
+        ?`<span class="warn">${t} — surcapacité (${c.over} en trop)</span>`
         :t;
 }
 
@@ -435,7 +435,7 @@ function globalSummary(){
   S.bureaux.forEach(b=>{
     const c=counts(b,today),n=c.f+c.t+c.o,nm=b.name||'(sans nom)';
     places+=b.places;f+=c.f;t+=c.t;o+=c.o;free+=c.free;
-    if(n>b.places)over.push([nm,n-b.places]);
+    if(c.over)over.push([nm,c.over]);
     else if(c.free>0)avail.push([nm,c.free]);
     b.people.forEach(p=>{
       if(active(p,today)){const k=p.status?posLabel(p.status):'—';byStatus[k]=(byStatus[k]||0)+1;}
@@ -505,15 +505,18 @@ function occDays(p,a,b){
 
 // Seats of an office over days [A,B]: people who follow each other share a seat,
 // so the number of seats used is the peak occupancy over the period.
+// Occasional visitors (under one day a week) are seated last: they take a free seat when there is one,
+// otherwise they get a seat of their own beyond the capacity, which is not counted as over capacity.
 function seatPlan(b,A,B){
   const occ=b.people.map((p,i)=>({p,i,r:occDays(p,A,B)})).filter(x=>x.r)
-    .sort((x,y)=>x.r[0]-y.r[0]||x.i-y.i);
+    .sort((x,y)=>(kind(x.p)==='occ')-(kind(y.p)==='occ')||x.r[0]-y.r[0]||x.i-y.i);
   const seats=[];
   for(const x of occ){
     let st=seats.find(st=>st.last<x.r[0]);
     if(!st){st={people:[],last:-Infinity,days:0};seats.push(st);}
-    st.people.push(x); st.last=x.r[1]; st.days+=x.r[1]-x.r[0]+1;
+    st.people.push(x); st.last=Math.max(st.last,x.r[1]); st.days+=x.r[1]-x.r[0]+1;
   }
+  seats.forEach((st,k)=>{st.guest=st.people.every(({p})=>kind(p)==='occ'); st.over=k>=b.places&&!st.guest;});
   return seats;
 }
 const personTip=(p,r,withDates)=>[p.name||'(sans nom)', posLabel(p.status||''),
@@ -543,11 +546,11 @@ function timelineHTML(b,A,B,W){
   const len=B-A+1, pos=d=>(d-A)/len*100, seats=seatPlan(b,A,B), n=Math.max(b.places,seats.length);
   let rows='';
   for(let i=0;i<n;i++){
-    const st=seats[i], extra=i>=b.places;
+    const st=seats[i], guest=i>=b.places&&st.guest, extra=i>=b.places&&!guest;
     const bars=(st?st.people:[]).map(({p,r})=>`<div class="tl-bar ${kind(p)}" data-pid="${p.id}"
         style="left:${pos(r[0])}%;width:${(r[1]-r[0]+1)/len*100}%" data-tip="${esc(personTip(p,r,true))}">
         <span>${esc(p.name||'(sans nom)')}${esc(POS_SYMBOL[p.status]?' ('+POS_SYMBOL[p.status]+')':'')}</span></div>`).join('');
-    rows+=`<div class="tl-row"><span class="tl-lbl${extra?' warn':''}">${extra?'En trop':'Place '+(i+1)}</span>
+    rows+=`<div class="tl-row"><span class="tl-lbl${extra?' warn':''}">${extra?'En trop':guest?'Ponctuel':'Place '+(i+1)}</span>
       <div class="tl-track${extra?' extra':''}">${bars}</div></div>`;
   }
   return `<div class="tl-row tl-head"><span class="tl-lbl"></span>
@@ -656,8 +659,8 @@ function planHTML(A,B){
     const cells=seats.map((st,k)=>{
       const p=st.people[0].p, lines=st.people.map(({p,r})=>personTip(p,r,len>1));
       if(st.days<len)lines.push('libre une partie de la période');
-      if(k>=b.places)lines.push('surcapacité');
-      return {cls:kind(p)+(st.days<len?' partial':'')+(k>=b.places?' extra':''),
+      if(st.over)lines.push('surcapacité'); else if(k>=b.places)lines.push('en plus de la capacité');
+      return {cls:kind(p)+(st.days<len?' partial':'')+(st.over?' extra':''),
         sym:POS_SYMBOL[p.status]||'',tip:lines.join('\n')};
     }).concat(Array.from({length:Math.max(0,b.places-seats.length)},()=>({cls:'free',sym:'',tip:'Libre sur toute la période'})));
     return `<g class="room off" data-go="${b.id}">${roomShape(r,'wall')}
@@ -685,8 +688,7 @@ function officeTable(){
   updateSlider();
   const A=T0+Math.min(...period), B=T0+Math.max(...period), len=B-A+1, single=len===1;
   const sym=(k,label)=>`<span><b>${POS_SYMBOL[k]}</b>${esc(label||posLabel(k))}</span>`;
-  $('#sym-leg').innerHTML=sym('Internship')+sym('PhD')+sym('PostDoc')+sym('E/C',PERMANENT_LABEL)
-    ;
+  $('#sym-leg').innerHTML=sym('Internship')+sym('PhD')+sym('PostDoc')+sym('E/C',PERMANENT_LABEL)+sym('Associed','Chercheur·e·s associé·e·s');
   $('#plan').innerHTML=planHTML(A,B);
   $('#plan-per').textContent=single?(A===T0?`aujourd’hui, le ${fmtDay(A)}`:`le ${fmtDay(A)}`):`du ${fmtDay(A)} au ${fmtDay(B)}`;
   // search result: offices with a seat free over the whole period, then those free for part of it
