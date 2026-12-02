@@ -33,7 +33,7 @@ SUPABASE_KEY = "sb_publishable_Ua0aKecstYwE1ImWYCLqBg_jUgLN_wh"  # public key, s
 POSITIONS = ["Internship", "PhD", "PostDoc", "E/C", "C", "ITA", "Associed", "Invited"]
 DATE_OPTS = json.dumps({"dateFormat": "YYYY-MM-DD"})
 SCHEMA = {
-    "Bureaux": [{"id": "Name", "type": "Text"}, {"id": "Places", "type": "Int"}],
+    "Bureaux": [{"id": "Name", "type": "Text"}, {"id": "Places", "type": "Int"}, {"id": "Keys", "type": "Int", "label": "Clés"}],
     "Personnes": [
         {"id": "Office", "type": "Ref:Bureaux"},
         {"id": "Name", "type": "Text"},
@@ -41,6 +41,7 @@ SCHEMA = {
         {"id": "Start", "type": "Date", "widgetOptions": DATE_OPTS},
         {"id": "End", "type": "Date", "widgetOptions": DATE_OPTS},
         {"id": "Days", "type": "Numeric"},
+        {"id": "Keys", "type": "Int", "label": "Clés"},
     ],
 }
 
@@ -117,6 +118,7 @@ def main():
     r = request(f"{base}/apply", [["BulkAddRecord", "Bureaux", [None] * len(offices), {
         "Name": [o["name"] or "" for o in offices],
         "Places": [int(o["places"] or 0) for o in offices],
+        "Keys": [int(o["places"] or 0) for o in offices],   # one key per seat
     }]], auth)
     row_of = dict(zip((o["id"] for o in offices), r["retValues"][0]))
 
@@ -127,6 +129,7 @@ def main():
         "Start": [to_seconds(p.get("start_date")) for p in people],
         "End": [to_seconds(p.get("end_date")) for p in people],
         "Days": [float(p["days"]) if p.get("days") is not None else 5.0 for p in people],
+        "Keys": [1 for p in people],   # one key each
     }]]
     request(f"{base}/apply", actions, auth)
     print(f"Grist: copied {len(offices)} offices and {len(people)} people.")

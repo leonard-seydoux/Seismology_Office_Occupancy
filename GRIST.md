@@ -15,8 +15,8 @@ Elles doivent exister dans le document : la page ne crée aucune table. Le scrip
 
 | Table | Colonnes |
 |---|---|
-| `Bureaux` | `Name` (texte), `Places` (entier) |
-| `Personnes` | `Office` (référence vers `Bureaux`), `Name`, `Position` (choix : Internship, PhD, PostDoc, E/C, C, ITA, Associed, Invited), `Start`, `End` (dates), `Days` (nombre de jours par semaine) |
+| `Bureaux` | `Name` (texte), `Places` (entier), `Keys` « Clés » (entier : clés du bureau, par défaut le nombre de places) |
+| `Personnes` | `Office` (référence vers `Bureaux`), `Name`, `Position` (choix : Internship, PhD, PostDoc, E/C, C, ITA, Associed, Invited), `Start`, `End` (dates), `Days` (nombre de jours par semaine), `Keys` « Clés » (entier : clés détenues, 1 par défaut) |
 
 Une date de fin au 1ᵉʳ du mois compte comme le jour du départ (la place est libre ce jour-là).
 
